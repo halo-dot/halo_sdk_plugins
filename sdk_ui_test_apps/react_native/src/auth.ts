@@ -208,9 +208,9 @@ export function logout(): void {
   session = null;
 }
 
-// ─── Method B — provide a token directly ───────────────────────────────────
+// ─── Method C — provide a token directly ───────────────────────────────────
 //
-// The second method of supplying a token: a consumer who already has a valid
+// Supplying a token directly: a consumer who already has a valid
 // JWT (minted from the developer portal, or by their own backend) provides it
 // and the SDK uses it as-is — no login, no backend wiring.
 //
@@ -219,7 +219,7 @@ export function logout(): void {
 // That is the trade-off — a JWT is short-lived (~15 min), so when it expires
 // the SDK's next token request hands back the stale one and the charge fails;
 // the consumer provides a fresh token. For a token that must stay fresh over a
-// session, mint on demand (Method A's freshJwt, or your own `onTokenRequest`).
+// session, mint on demand (Method B's freshJwt, or your own `onTokenRequest`).
 // Held in memory only, like the session; never persisted.
 
 let providedJwt: string | null = null;
@@ -231,7 +231,7 @@ export function setProvidedJwt(jwt: string): void {
 }
 
 /**
- * The SDK's token provider for Method B — what
+ * The SDK's token provider for Method C — what
  * `halo.onTokenRequest(() => providedTokenProvider())` calls. Returns the
  * provided token verbatim (no refresh — see the note above). Throws if none is
  * set.

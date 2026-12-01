@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Bundles the developer-portal files for token Method C (sign the JWT on the
- * device, the way the MAUI test app does it).
+ * Bundles the developer-portal files for token Method A (sign the JWT on the
+ * device).
  *
  * Reads, from dev-token/ (both git-ignored):
  *   config.json       Issuer, Username, MerchantId, Host, Aud, Ksk from the portal
@@ -9,10 +9,10 @@
  *
  * and writes build/config/dev-token.json, which src/devToken.ts imports. When
  * a file is missing or still holds placeholders, it writes `configured: false`
- * with the reason, so the app still builds and the Pay screen says what's missing.
+ * with the reason, so the app still builds and the Token card says what's missing.
  *
  * Usage: node tool/generate-dev-token.js [debug|release]
- * A release build never carries the key, matching the MAUI app.
+ * A release build never carries the key.
  *
  * Never prints the key or any config value.
  */
@@ -70,7 +70,6 @@ function result() {
 
 const out = result();
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-// Only rewrite when the content changed, so Metro doesn't reload for nothing.
 const text = `${JSON.stringify(out, null, 2)}\n`;
 if (!fs.existsSync(outPath) || fs.readFileSync(outPath, 'utf8') !== text) {
   fs.writeFileSync(outPath, text, { mode: 0o600 });

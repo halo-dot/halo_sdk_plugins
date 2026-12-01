@@ -153,20 +153,20 @@ tasks.register("generateBrand", Exec) {
 }
 
 // ── generateDevToken task ───────────────────────────────────────────────────
-// Token Method C (sign the JWT on the device, like the MAUI test app). Runs
+// Token Method A (sign the JWT on the device from portal files). Runs
 // tool/generate-dev-token.js, which reads the git-ignored dev-token/config.json
 // and dev-token/private_key.pem and writes build/config/dev-token.json for
 // src/devToken.ts to import. Missing files are not an error: the app still
-// builds and the Pay screen says what's missing.
+// builds and the Token card says what's missing.
 //
-// A build that includes any release task gets no key, matching the MAUI app,
-// which bundles private_key.pem in Debug only. It always runs (it's cheap), so
+// A build that includes any release task gets no key: the private key is
+// only ever bundled into debug builds. It always runs (it's cheap), so
 // an edited config or key is picked up on the next build.
 def haloReleaseBuild = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
 
 tasks.register("generateDevToken", Exec) {
     group = "halo"
-    description = "Bundle dev-token/ (portal config + private key) for token Method C, debug builds only"
+    description = "Bundle dev-token/ (portal config + private key) for token Method A, debug builds only"
     workingDir = appRoot
     commandLine "node", "tool/generate-dev-token.js", haloReleaseBuild ? "release" : "debug"
     outputs.upToDateWhen { false }

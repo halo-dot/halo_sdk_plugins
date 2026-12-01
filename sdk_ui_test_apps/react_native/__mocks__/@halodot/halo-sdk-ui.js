@@ -37,7 +37,7 @@ class HaloSdkUi {
   }
   async forgetRegistration() {}
   async prepare() {}
-  // Auth / payment surface (Phase 4) — no-op stubs so PayScreen imports and
+  // Auth / payment surface (Phase 4) — no-op stubs so the Token and Payments cards import and
   // renders under Jest. init() resolves to an empty result (not Initialized),
   // so the render smoke-test exercises the "not initialized" branch safely.
   onTokenRequest() {}

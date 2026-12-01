@@ -75,6 +75,6 @@ yarn-error.log
 !.yarn/versions
 /.agents/
 
-# Token Method C: developer-portal values and private key (see "Method C" in README.md)
+# Token Method A: developer-portal values and private key (see "Method A" in README.md)
 dev-token/config.json
 *.pem

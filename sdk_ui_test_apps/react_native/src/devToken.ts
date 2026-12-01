@@ -1,12 +1,10 @@
 /**
- * Method C — sign the JWT on the device from the developer-portal files, the
- * way the MAUI test app does it (HaloSdkUi.Example/JwtToken.cs).
+ * Method A — sign the JWT on the device from the developer-portal files.
  *
  * The portal values and private key live in dev-token/ (git-ignored) and are
  * bundled into debug builds by tool/generate-dev-token.js as
- * build/config/dev-token.json. This module signs a fresh RS512 JWT from them,
- * with the same header and claims as the MAUI app, and re-signs when the
- * current one is within a minute of expiring.
+ * build/config/dev-token.json. This module signs a fresh RS512 JWT from them
+ * and re-signs when the current one is within a minute of expiring.
  *
  * For this test harness only: a real host signs its JWTs on its own backend
  * and never ships a private key in an app.
@@ -30,7 +28,7 @@ type DevTokenFile =
 
 const file = devTokenFile as unknown as DevTokenFile;
 
-/** How long each signed token lives, as in the MAUI app. */
+/** How long each signed token lives. */
 const LIFETIME_SECONDS = 15 * 60;
 /** Re-sign this long before expiry, so the SDK never gets a token about to lapse. */
 const EXPIRY_SKEW_SECONDS = 60;
@@ -42,7 +40,7 @@ export function isConfigured(): boolean {
   return file.configured;
 }
 
-/** A one-line status for the Pay screen: who it signs for, or what's missing. */
+/** A one-line status for the Token card: who it signs for, or what's missing. */
 export function status(): string {
   return file.configured
     ? `Ready: signs as ${file.config.username} for merchant ${file.config.merchantId}`
@@ -72,7 +70,7 @@ function sign(config: DevTokenConfig, privateKeyPem: string): { jwt: string; exp
 }
 
 /**
- * The SDK's token provider for Method C. Returns the cached token while it has
+ * The SDK's token provider for Method A. Returns the cached token while it has
  * more than a minute left, otherwise signs a new one. Throws if the portal
  * files were not bundled into this build.
  */
