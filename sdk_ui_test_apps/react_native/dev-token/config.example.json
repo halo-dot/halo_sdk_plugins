@@ -1,0 +1,8 @@
+{
+  "issuer": "{{YOUR_ISSUER}}",
+  "username": "{{YOUR_USER_NAME}}",
+  "merchantId": "{{YOUR_MERCHANT_ID}}",
+  "host": "{{HOST}}",
+  "aud": "{{AUD}}",
+  "ksk": "{{KSK}}"
+}
