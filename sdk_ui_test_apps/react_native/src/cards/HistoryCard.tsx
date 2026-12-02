@@ -10,7 +10,7 @@ export default function HistoryCard({ host }: { host: Host }) {
       {host.history.map((payment) => (
         <Item
           key={payment.id}
-          title={`${payment.refund ? 'Refund' : 'Charge'} ${payment.currency} ${payment.amount ?? '(keypad)'}: ${payment.outcome}`}
+          title={`${payment.refund ? 'Refund' : 'Charge'} ${payment.amount ?? '(keypad)'}: ${payment.outcome}`}
           details={[payment.maskedPan, payment.haloReference].filter((d): d is string => Boolean(d))}>
           <SmallActions
             actions={[

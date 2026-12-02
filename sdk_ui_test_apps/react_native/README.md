@@ -2,14 +2,14 @@
 
 A React Native test app for the [`@halodot/halo-sdk-ui`](https://www.npmjs.com/package/@halodot/halo-sdk-ui) plugin, which takes payments through Halo's ready-made payment screens (`sdk_ui`).
 
-> **For now, use the updated React plugin, `@halodot/halo-sdk-ui` 0.1.1.** It carries `sdk_ui` 0.0.62-legacy (Halo SDK 4.0.31-legacy), which fixes a failed bring-up being reported as ready and a charge before `init` crashing the app. `^0.1.0` in `package.json` picks it up once it's published.
+> **For now, use the updated React plugin, `@halodot/halo-sdk-ui` 0.1.1.** It carries `sdk_ui` 0.0.62-legacy (Halo SDK 4.0.31-legacy), which fixes a failed bring-up being reported as ready and a charge before `init` crashing the app. `package.json` pins the plugin to `0.1.0`, the version published today; change it to `0.1.1` once that's published.
 
 It's one screen: a status card (SDK version, NFC, token, installation id, last outcome, printer), a banner saying what the last action did, and collapsible cards. Android only. All the plugin calls are in [`src/useHost.ts`](src/useHost.ts), one function each; the cards only add buttons.
 
 | Card | What it does |
 | --- | --- |
 | **Token** | Brings the SDK up (`init`) with a token from the config or from your backend. See [Getting a token](#getting-a-token) |
-| **Payments** | Charge on the SDK's keypad; charge your own amount in ZAR, GBP, EUR or USD, full screen or as a sheet; open a payment link (`payment`). Unlocked once the token is verified |
+| **Payments** | Charge on the SDK's keypad; charge your own amount, full screen or as a sheet; open a payment link (`payment`). Unlocked once the token is verified |
 | **Transaction history** | This session's charges and refunds, each with **Print receipt**, and **Refund** (`transact` with `refundOf`) for an approved charge |
 | **Printer** | `getPrinter`; connect a Zebra with `startPrinterConnect`, full screen or as a sheet; scanned, paired and selected printers with Select, Reachable?, Bonded? and Forget; NFC printer taps; print a receipt, text, HTML, every line kind or a till slip |
 | **Appearance and receipts** | `themeMode` and `language` over the brand file's defaults; `setReceiptOptions` for the result screen's Share and Print; a host receipt from `onReceiptRequest` |

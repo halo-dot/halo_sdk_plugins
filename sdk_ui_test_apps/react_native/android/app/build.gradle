@@ -2,55 +2,7 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
-/**
- * This is the configuration block to customize your React Native Android app.
- * By default you don't need to apply any configuration, just uncomment the lines you need.
- */
 react {
-    /* Folders */
-    //   The root of your project, i.e. where "package.json" lives. Default is '../..'
-    // root = file("../../")
-    //   The folder where the react-native NPM package is. Default is ../../node_modules/react-native
-    // reactNativeDir = file("../../node_modules/react-native")
-    //   The folder where the react-native Codegen package is. Default is ../../node_modules/@react-native/codegen
-    // codegenDir = file("../../node_modules/@react-native/codegen")
-    //   The cli.js file which is the React Native CLI entrypoint. Default is ../../node_modules/react-native/cli.js
-    // cliFile = file("../../node_modules/react-native/cli.js")
-
-    /* Variants */
-    //   The list of variants to that are debuggable. For those we're going to
-    //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
-    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
-    // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
-
-    /* Bundling */
-    //   A list containing the node command and its flags. Default is just 'node'.
-    // nodeExecutableAndArgs = ["node"]
-    //
-    //   The command to run when bundling. By default is 'bundle'
-    // bundleCommand = "ram-bundle"
-    //
-    //   The path to the CLI configuration file. Default is empty.
-    // bundleConfig = file(../rn-cli.config.js)
-    //
-    //   The name of the generated asset file containing your JS bundle
-    // bundleAssetName = "MyApplication.android.bundle"
-    //
-    //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
-    // entryFile = file("../js/MyApplication.android.js")
-    //
-    //   A list of extra flags to pass to the 'bundle' commands.
-    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
-    // extraPackagerArgs = []
-
-    /* Hermes Commands */
-    //   The hermes compiler command to run. By default it is 'hermesc'
-    // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
-    //
-    //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
-    // hermesFlags = ["-O", "-output-source-map"]
-
-    /* Autolinking */
     autolinkLibrariesWithApp()
 }
 
@@ -108,24 +60,27 @@ android {
     }
 }
 
-// Bundles dev-token/config.json into debug builds for src/devToken.ts (see tool/generate-dev-token.js).
+// Bundles dev-token/config.json into debug builds for src/devToken.ts, and an
+// empty one into release builds (see tool/generate-dev-token.js). Each is tied
+// to its own variant's tasks, so `assemble` or `build`, which build both, never
+// put the key in a release bundle.
 def appRoot = file("$rootDir/..")   // android/.. is the app root
-def haloReleaseBuild = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
 
-tasks.register("generateDevToken", Exec) {
-    group = "halo"
-    description = "Bundle dev-token/config.json, debug builds only"
-    workingDir = appRoot
-    commandLine "node", "tool/generate-dev-token.js", haloReleaseBuild ? "release" : "debug"
-    outputs.upToDateWhen { false }
+["debug", "release"].each { mode ->
+    tasks.register("generateDevToken${mode.capitalize()}", Exec) {
+        group = "halo"
+        description = "Bundle dev-token/config.json for ${mode} builds"
+        workingDir = appRoot
+        commandLine "node", "tool/generate-dev-token.js", mode
+        outputs.upToDateWhen { false }
+    }
 }
+// If both run, release goes last, so its empty file is what the release bundle reads.
+tasks.named("generateDevTokenRelease") { mustRunAfter "generateDevTokenDebug" }
 
-// Runs before Metro bundles the JS, on every build.
-tasks.matching {
-    it.name == "preBuild" ||
-        (it.name.startsWith("merge") && it.name.endsWith("Assets"))
-}.configureEach {
-    dependsOn "generateDevToken"
+tasks.matching { it.name in ["preDebugBuild", "preDebugOptimizedBuild"] }.configureEach { dependsOn "generateDevTokenDebug" }
+tasks.matching { it.name == "preReleaseBuild" || it.name == "createBundleReleaseJsAndAssets" }.configureEach {
+    dependsOn "generateDevTokenRelease"
 }
 
 dependencies {

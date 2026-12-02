@@ -6,6 +6,10 @@
   "shape": 20,
   "language": "en",
 
+  "//marks": "The brand's wordmark and icon, next to this file. {{PRIMARY}}, {{SECONDARY}} and {{ONSURFACE}} in them are filled in from the colours above.",
+  "logo": "halo/logo.svg",
+  "icon": "halo/icon.svg",
+
   "//presentation": "How an inbound payment (a link or a push) is presented, since it has no transact call to say.",
   "presentation": "SHEET",
 

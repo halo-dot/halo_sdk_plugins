@@ -12,7 +12,6 @@ const TOKEN_LABEL: Record<TokenMode, string> = { config: 'from config', backend:
 export interface Payment {
   id: string;
   amount: string | null;
-  currency: string;
   refund: boolean;
   outcome: string;
   haloReference?: string;
@@ -21,7 +20,6 @@ export interface Payment {
 }
 
 export interface ChargeOptions {
-  currency?: string;
   presentation?: 'SHEET';
   /** The haloReference of the charge to give back: makes it a refund. */
   refundOf?: string;
@@ -125,11 +123,13 @@ export function useHost() {
 
   // Payments
 
-  /** transact: a null amount opens the SDK's keypad; refundOf makes it a refund. Needs init first. */
+  /**
+   * transact: a null amount opens the SDK's keypad; refundOf makes it a refund. Needs init first.
+   * A null currency charges in the brand file's first currency, the rand unless you set currencies.
+   */
   const charge = (amount: string | null, options: ChargeOptions = {}) =>
     run(options.refundOf ? 'Refund' : 'Charge', async () => {
-      const currency = options.currency ?? 'ZAR';
-      const result = await halo.transact(amount, currency, {
+      const result = await halo.transact(amount, null, {
         reference: null,
         presentation: options.presentation ?? null,
         refundOf: options.refundOf ?? null,
@@ -137,7 +137,6 @@ export function useHost() {
       const payment: Payment = {
         id: `${Date.now()}`,
         amount,
-        currency,
         refund: Boolean(options.refundOf),
         outcome: result.resultType ?? 'No result',
         haloReference: result.haloReference,
@@ -151,7 +150,7 @@ export function useHost() {
   /** Refunds a payment, naming it by the haloReference its result carried. */
   const refund = (payment: Payment) =>
     payment.haloReference
-      ? charge(payment.amount, { currency: payment.currency, refundOf: payment.haloReference })
+      ? charge(payment.amount, { refundOf: payment.haloReference })
       : undefined;
 
   /** Hands a payment link to the SDK's own payment activity. */

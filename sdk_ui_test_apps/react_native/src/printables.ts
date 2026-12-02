@@ -77,7 +77,7 @@ export const paymentReceipt = (payment: Payment): Printable =>
       new TextLine('Halo Dot', { size: 34, bold: true, align: PrintAlign.center }),
       new TextLine(payment.outcome, { align: PrintAlign.center }),
       new DividerLine(),
-      new TextLine(`Amount   ${payment.currency} ${payment.amount ?? '-'}`),
+      new TextLine(`Amount   ${payment.amount ?? '-'}`),
       new TextLine(`Card     ${payment.maskedPan ?? '-'}`),
       new TextLine(`Auth     ${payment.authCode ?? '-'}`),
       new DividerLine(),

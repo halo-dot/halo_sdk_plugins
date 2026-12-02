@@ -7,7 +7,7 @@ import { useState } from 'react';
 
 import { halo } from '../halo';
 import type { Host } from '../useHost';
-import { Note, Section, SmallActions, SubHeading } from '../ui';
+import { Action, Note, Section, SmallActions, SubHeading } from '../ui';
 
 const THEMES: [string, string | null][] = [
   ['Light', 'light'],
@@ -36,6 +36,7 @@ const CHOICES: [string, boolean | null][] = [
 export default function AppearanceCard({ host }: { host: Host }) {
   const [share, setShare] = useState<boolean | null>(null);
   const [print, setPrint] = useState<boolean | null>(null);
+  const [languageIndex, setLanguageIndex] = useState(LANGUAGES.length - 1);
 
   const receiptOptions = (next: { share: boolean | null; print: boolean | null }, label: string) =>
     host.run('Receipt options', async () => {
@@ -58,11 +59,17 @@ export default function AppearanceCard({ host }: { host: Host }) {
       />
 
       <SubHeading>Language</SubHeading>
-      <SmallActions
-        actions={LANGUAGES.map(([title, code]) => ({
-          title,
-          onPress: () => host.run('Language', async () => { await halo.language(code); host.report(`Language: ${title}`); }),
-        }))}
+      <Action
+        title={`Language: ${LANGUAGES[languageIndex]?.[0]}`}
+        onPress={() =>
+          host.run('Language', async () => {
+            const next = (languageIndex + 1) % LANGUAGES.length;
+            const [title, code] = LANGUAGES[next] ?? ['Brand', null];
+            await halo.language(code);
+            setLanguageIndex(next);
+            host.report(`Language: ${title}`);
+          })
+        }
       />
 
       <SubHeading>Result screen Share</SubHeading>
