@@ -86,20 +86,6 @@ android {
         versionName "1.0"
     }
 
-    // ── Halo brand assets ───────────────────────────────────────────────────
-    // The SDK (sdk_ui) reads `halo/brand.json` + the brand marks cold from the
-    // APK's assets on every bring-up. We generate them at build time from
-    // config/<flavour>/config.json (see tool/generate-brand.js), writing into a
-    // generated build dir, and register that dir as an extra `main` assets
-    // source so the asset merge lands them in the APK. This mirrors halo_verse
-    // android/app/brand.gradle.kts (which does the same with a Dart generator).
-    // Generated output stays under build/ (git-ignored) — nothing is written
-    // into the tracked src/main/assets tree.
-    sourceSets {
-        main {
-            assets.srcDirs += file("$buildDir/generated/brand/assets")
-        }
-    }
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -122,64 +108,24 @@ android {
     }
 }
 
-// ── generateBrand task ──────────────────────────────────────────────────────
-// Runs tool/generate-brand.js (Node, no npm deps) which resolves the brand's
-// config for the target flavour/env and writes
-//   build/generated/brand/assets/halo/{brand.json,logo.svg,icon.svg}
-// Declared inputs/outputs let Gradle skip the task when nothing changed (so a
-// stale brand never ships, and a clean build regenerates). Pattern source:
-// halo_verse android/app/brand.gradle.kts.
-//
-// `node` is resolved from PATH — CI must have node on PATH (the RN build needs
-// it anyway). The host app root is two levels up from android/app.
-def haloFlavour = "go"
-def haloEnv = "qa"
-def appRoot = file("$rootDir/..")   // android/.. == RN app root
-
-tasks.register("generateBrand", Exec) {
-    group = "halo"
-    description = "Generate android assets/halo/brand.json + marks from config/${haloFlavour}"
-    workingDir = appRoot
-    commandLine "node", "tool/generate-brand.js", haloFlavour, haloEnv
-
-    // Inputs: the brand config, the marks, the resolver and the generator.
-    inputs.file file("$appRoot/config/${haloFlavour}/config.json")
-    inputs.file file("$appRoot/config/${haloFlavour}/assets/logo.svg")
-    inputs.file file("$appRoot/config/${haloFlavour}/assets/icon.svg")
-    inputs.file file("$appRoot/scripts/defines.sh")
-    inputs.file file("$appRoot/tool/generate-brand.js")
-    // Output: the generated assets tree merged into the APK.
-    outputs.dir file("$buildDir/generated/brand/assets")
-}
-
-// ── generateDevToken task ───────────────────────────────────────────────────
-// Token Method A (sign the JWT on the device from portal files). Runs
-// tool/generate-dev-token.js, which reads the git-ignored dev-token/config.json
-// and dev-token/private_key.pem and writes build/config/dev-token.json for
-// src/devToken.ts to import. Missing files are not an error: the app still
-// builds and the Token card says what's missing.
-//
-// A build that includes any release task gets no key: the private key is
-// only ever bundled into debug builds. It always runs (it's cheap), so
-// an edited config or key is picked up on the next build.
+// Bundles dev-token/config.json into debug builds for src/devToken.ts (see tool/generate-dev-token.js).
+def appRoot = file("$rootDir/..")   // android/.. is the app root
 def haloReleaseBuild = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
 
 tasks.register("generateDevToken", Exec) {
     group = "halo"
-    description = "Bundle dev-token/ (portal config + private key) for token Method A, debug builds only"
+    description = "Bundle dev-token/config.json, debug builds only"
     workingDir = appRoot
     commandLine "node", "tool/generate-dev-token.js", haloReleaseBuild ? "release" : "debug"
     outputs.upToDateWhen { false }
 }
 
-// Make the asset merge (and preBuild) depend on generateBrand so it always runs
-// before assets are packaged, on every build and every variant. generateDevToken
-// rides along, so its JSON exists before Metro bundles the JS.
+// Runs before Metro bundles the JS, on every build.
 tasks.matching {
     it.name == "preBuild" ||
         (it.name.startsWith("merge") && it.name.endsWith("Assets"))
 }.configureEach {
-    dependsOn "generateBrand", "generateDevToken"
+    dependsOn "generateDevToken"
 }
 
 dependencies {

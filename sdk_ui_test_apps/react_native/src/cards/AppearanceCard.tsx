@@ -1,59 +1,95 @@
 /**
- * Appearance and language: the theme mode and language of the SDK's payment
- * screens (themeMode, language). Both are recorded, so an inbound payment
- * follows them too, and both reset to the brand file's own choice with null.
- * This app's own screen doesn't change.
+ * The defaults are in the brand file (android/app/src/main/assets/halo/brand.json);
+ * these calls override them on the SDK's screens, and null goes back to the brand.
+ * setReceiptOptions can only narrow what the brand file allows.
  */
+import { useState } from 'react';
+
 import { halo } from '../halo';
+import type { Host } from '../useHost';
 import { Note, Section, SmallActions, SubHeading } from '../ui';
-import type { Harness } from './types';
 
-const THEMES: { title: string; mode: string | null }[] = [
-  { title: 'Light', mode: 'light' },
-  { title: 'Dark', mode: 'dark' },
-  { title: 'Follow the device', mode: 'system' },
-  { title: 'Follow the brand', mode: null },
+const THEMES: [string, string | null][] = [
+  ['Light', 'light'],
+  ['Dark', 'dark'],
+  ['Device', 'system'],
+  ['Brand', null],
 ];
 
-// The seven languages sdk_ui ships.
-const LANGUAGES: { title: string; code: string | null }[] = [
-  { title: 'English', code: 'en' },
-  { title: 'Afrikaans', code: 'af' },
-  { title: 'isiZulu', code: 'zu' },
-  { title: 'Deutsch', code: 'de' },
-  { title: 'Español', code: 'es' },
-  { title: 'Français', code: 'fr' },
-  { title: 'Português', code: 'pt' },
-  { title: 'Reset', code: null },
+const LANGUAGES: [string, string | null][] = [
+  ['English', 'en'],
+  ['Afrikaans', 'af'],
+  ['isiZulu', 'zu'],
+  ['Deutsch', 'de'],
+  ['Español', 'es'],
+  ['Français', 'fr'],
+  ['Português', 'pt'],
+  ['Brand', null],
 ];
 
-export default function AppearanceCard({ harness }: { harness: Harness }) {
+const CHOICES: [string, boolean | null][] = [
+  ['On', true],
+  ['Off', false],
+  ['Brand', null],
+];
+
+export default function AppearanceCard({ host }: { host: Host }) {
+  const [share, setShare] = useState<boolean | null>(null);
+  const [print, setPrint] = useState<boolean | null>(null);
+
+  const receiptOptions = (next: { share: boolean | null; print: boolean | null }, label: string) =>
+    host.run('Receipt options', async () => {
+      setShare(next.share);
+      setPrint(next.print);
+      await halo.setReceiptOptions(next);
+      host.report(label);
+    });
+
   return (
-    <Section title="Appearance and language" count={THEMES.length + LANGUAGES.length}>
-      <Note>Changes the SDK's payment screens from the next charge. This screen stays as it is.</Note>
+    <Section title="Appearance and receipts" count={5}>
+      <Note>Colours, shape, theme and language defaults are in the brand file. Changes show from the next charge.</Note>
+
       <SubHeading>Theme</SubHeading>
       <SmallActions
-        actions={THEMES.map(({ title, mode }) => ({
+        actions={THEMES.map(([title, mode]) => ({
           title,
-          onPress: async () => {
-            await halo.themeMode(mode);
-            harness.report(`Payment screens: ${title.toLowerCase()}. See the next charge`);
-          },
+          onPress: () => host.run('Theme', async () => { await halo.themeMode(mode); host.report(`Theme: ${title}`); }),
         }))}
       />
+
       <SubHeading>Language</SubHeading>
       <SmallActions
-        actions={LANGUAGES.map(({ title, code }) => ({
+        actions={LANGUAGES.map(([title, code]) => ({
           title,
-          onPress: async () => {
-            await halo.language(code);
-            harness.report(
-              code === null
-                ? "Payment screens back to the SDK's default language"
-                : `Payment screens now in ${title}: see the next charge`,
-            );
-          },
+          onPress: () => host.run('Language', async () => { await halo.language(code); host.report(`Language: ${title}`); }),
         }))}
+      />
+
+      <SubHeading>Result screen Share</SubHeading>
+      <SmallActions
+        actions={CHOICES.map(([title, value]) => ({
+          title,
+          onPress: () => receiptOptions({ share: value, print }, `Share: ${title}`),
+        }))}
+      />
+
+      <SubHeading>Result screen Print</SubHeading>
+      <SmallActions
+        actions={CHOICES.map(([title, value]) => ({
+          title,
+          onPress: () => receiptOptions({ share, print: value }, `Print: ${title}`),
+        }))}
+      />
+
+      <SubHeading>Host receipt</SubHeading>
+      <Note>With it on, onReceiptRequest hands the SDK your own till slip to print for an approved charge.</Note>
+      <SmallActions
+        actions={[
+          {
+            title: host.hostReceipt ? 'Turn host receipt off' : 'Turn host receipt on',
+            onPress: () => host.setHostReceipt(!host.hostReceipt),
+          },
+        ]}
       />
     </Section>
   );

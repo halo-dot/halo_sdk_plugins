@@ -9,7 +9,6 @@
     "start": "node tool/generate-dev-token.js && react-native start",
     "pretest": "node tool/generate-dev-token.js",
     "test": "jest",
-    "brand:go:qa": "node tool/generate-brand.js go qa",
     "dev-token": "node tool/generate-dev-token.js"
   },
   "dependencies": {

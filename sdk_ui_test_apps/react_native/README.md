@@ -4,26 +4,16 @@ A React Native test app for the [`@halodot/halo-sdk-ui`](https://www.npmjs.com/p
 
 > **For now, use the updated React plugin, `@halodot/halo-sdk-ui` 0.1.1.** It carries `sdk_ui` 0.0.62-legacy (Halo SDK 4.0.31-legacy), which fixes a failed bring-up being reported as ready and a charge before `init` crashing the app. `^0.1.0` in `package.json` picks it up once it's published.
 
-It's one screen: a status card (SDK version, NFC, token, installation id, last outcome, printer), a banner saying what the last action did, and collapsible cards. Android only.
+It's one screen: a status card (SDK version, NFC, token, installation id, last outcome, printer), a banner saying what the last action did, and collapsible cards. Android only. All the plugin calls are in [`src/useHost.ts`](src/useHost.ts), one function each; the cards only add buttons.
 
 | Card | What it does |
 | --- | --- |
-| **Token** | Gets the SDK a token and brings it up, three ways. See [Getting a token](#getting-a-token) |
-| **Payments** | Charge on the SDK's own keypad; charge any amount (1.00 by default) in ZAR, GBP, EUR or USD, full screen or as a sheet; refund to the card by `haloReference`, with installments; open a payment link in the SDK. Charges and refunds unlock once the Token row says **Verified** |
-| **Device and settings** | Open NFC settings, open a link in the browser, forget the terminal registration |
-| **Printer** | Check for a printer, scan for a Zebra, listen for printer taps, print a structured receipt or a line of text |
-| **Sample till slips** | Print two raw till slips, as they are or centred |
-
-Under **More from the plugin**, the rest of what the plugin offers:
-
-| Card | What it does |
-| --- | --- |
-| **Transaction history** | Every charge and refund this session, each with **Print receipt** and, when approved, **Refund**. Shows fake samples until there's a real charge |
-| **Appearance and language** | Payment screens light, dark, following the device or the brand; any of the SDK's seven languages, or reset |
-| **Receipts** | Result screen Share and Print on, off or following the brand (`setReceiptOptions`); a host receipt from `onReceiptRequest`, on or off |
-| **Printer pairing** | The SDK's printer connect flow, full screen or as a sheet; scanned, paired and selected printers, each with Select, Reachable?, Bonded? and Forget |
-| **Print formats** | HTML, centred text, and a receipt using every line kind: text, image, QR, barcode, labelled divider and feed |
-| **SDK and camera** | Borrow and return the camera, prepare the SDK again, refresh the status card |
+| **Token** | Brings the SDK up (`init`) with a token from the config or from your backend. See [Getting a token](#getting-a-token) |
+| **Payments** | Charge on the SDK's keypad; charge your own amount in ZAR, GBP, EUR or USD, full screen or as a sheet; open a payment link (`payment`). Unlocked once the token is verified |
+| **Transaction history** | This session's charges and refunds, each with **Print receipt**, and **Refund** (`transact` with `refundOf`) for an approved charge |
+| **Printer** | `getPrinter`; connect a Zebra with `startPrinterConnect`, full screen or as a sheet; scanned, paired and selected printers with Select, Reachable?, Bonded? and Forget; NFC printer taps; print a receipt, text, HTML, every line kind or a till slip |
+| **Appearance and receipts** | `themeMode` and `language` over the brand file's defaults; `setReceiptOptions` for the result screen's Share and Print; a host receipt from `onReceiptRequest` |
+| **Device** | `forgetRegistration`, `camera(true/false)`, `prepare` again |
 
 ## Getting up and running
 
@@ -44,7 +34,7 @@ You need Node 22.11 or later, JDK 17 or later, the Android SDK, and an NFC-capab
 
    If you're using temporary credentials, such as an SSO session's, also add `aws.token=<your session token>`, and replace all three when they expire.
 
-3. **Pick how the app gets its token.** See [Getting a token](#getting-a-token). Method A needs [files from the developer portal](#method-a-sign-it-on-the-device) before you build.
+3. **Add your portal config** to `dev-token/config.json` if you want the app to sign its own tokens. See [Getting a token](#getting-a-token).
 
 4. **Run it**, with your phone connected:
 
@@ -56,78 +46,36 @@ You need Node 22.11 or later, JDK 17 or later, the Android SDK, and an NFC-capab
 
 5. **Allow the permissions** when the app asks.
 
-`.gitignore` keeps `local.properties`, `dev-token/config.json` and `*.pem` out of git.
+`.gitignore` keeps `local.properties` and `dev-token/config.json` out of git.
 
 ## Getting a token
 
-The SDK asks the app for a JWT through `onTokenRequest`. The Token card has three ways to supply one:
+The SDK asks the app for a JWT through `onTokenRequest`. The Token card supplies one two ways:
 
-| Method | What you do | Token lifetime |
-| --- | --- | --- |
-| **A. Sign it on the device** | Put your portal config and private key in `dev-token/`, build, then tap **Sign and use**. | Signs a new one whenever the SDK asks |
-| **B. Log in** | Type a Go QA merchant username and PIN, then tap **Log in**. The app calls the Go QA auth server for a token. | Logs in again when it nears expiry |
-| **C. Provide a token** | Paste a JWT from the portal or your own backend, then tap **Use this token**. | Static: paste a new one after about 15 minutes |
+- **From the config:** the app signs a 15-minute RS512 JWT from `dev-token/config.json` whenever the SDK asks. When the file is in place, the app brings the SDK up with it on start.
+- **From your backend:** paste a JWT your backend issued and tap **Use this token**. It isn't refreshed, so paste a new one when it expires. In production your backend signs the JWT and `onTokenRequest` returns it.
 
-When Method A's files are in place, the app brings the SDK up with them on start. Otherwise the banner asks you to pick a method. Once `init` succeeds, the status card's **Token** row turns to **Verified** with the method used, and you can take a payment. Until then it reads **No token**, and **Not verified** if the SDK refused it. A charge on Go QA is a real tap.
+The status card's **Token** row reads **No token**, **Checking…**, then **Verified** or **Not verified**, and the charge buttons stay disabled until it says **Verified**.
 
-### Method A: sign it on the device
+### Setting up the config
 
-Your developer-portal values and private key are built into a debug build, and the app signs its own 15-minute RS512 JWT whenever the SDK asks.
+From the [Halo Developer Portal](https://developerportal.dev.haloplus.io/):
 
-1. **Get your Halo values.** On the [Halo Developer Portal](https://developerportal.dev.haloplus.io/), add your issuer. The portal downloads your private key and shows a `Config` block.
-2. **Add your private key.** Save it as `dev-token/private_key.pem`.
-3. **Add your details.** Copy [`dev-token/config.example.json`](dev-token/config.example.json) to `dev-token/config.json`, and fill in each value from the portal's `Config` block:
+1. Add your issuer. The portal gives you a private key and shows a `Config` block.
+2. Copy [`dev-token/config.example.json`](dev-token/config.example.json) to `dev-token/config.json` and fill in each value from the portal: `PRIVATE_KEY_PEM` (the private key, `BEGIN PRIVATE KEY`, on one line with `\n` for line breaks), `ISSUER` → `issuer`, `USERNAME` → `username`, `MERCHANT_ID` → `merchantId`, `HOST` → `host`, `AUD` → `aud`, `KSK` → `ksk`. Copy the values only, without the Kotlin `"""` quotes; keep the curly braces in the merchant ID if the portal shows them.
+3. Build and run on a real device.
 
-   | Portal        | `config.json` |
-   | ------------- | ------------- |
-   | `ISSUER`      | `issuer`      |
-   | `USERNAME`    | `username`    |
-   | `MERCHANT_ID` | `merchantId`  |
-   | `HOST`        | `host`        |
-   | `AUD`         | `aud`         |
-   | `KSK`         | `ksk`         |
-
-4. **Build and run** as usual. The Token card shows who it will sign as. Tap **Sign and use**.
-
-`tool/generate-dev-token.js` runs before every Android build (and before `npm start`) and writes `build/config/dev-token.json`, which `src/devToken.ts` reads. If a file is missing or still has `{{…}}` placeholders, the app still builds and the Token card says what's missing. If you edit either file while Metro is running, run `npm run dev-token` and reload the app.
-
-Release builds never get the key, so they can't use Method A. A real host signs its JWTs on its own backend.
+`tool/generate-dev-token.js` runs before every Android build (and before `npm start`) and bundles `config.json` into debug builds as `build/config/dev-token.json`. Release builds get none. If you edit `config.json` while Metro is running, run `npm run dev-token` and reload the app.
 
 ## The brand file
 
-`sdk_ui` reads its appearance and addressing from `halo/brand.json` in the app's assets. This app generates it at build time for the **go** brand's **qa** environment, from files copied out of halo_verse:
-
-```
-config/go/
-  config.json        copied verbatim from halo_verse config/go/config.json
-  assets/logo.svg    the brand wordmark
-  assets/icon.svg    the brand icon
-```
-
-The Gradle task `generateBrand` (or `npm run brand:go:qa`) runs `tool/generate-brand.js`. It resolves the qa environment through `scripts/defines.sh`, a copy of halo_verse's resolver, and writes `brand.json` and the two marks to `android/app/build/generated/brand/assets/halo/`. That folder is registered as an assets folder in `android/app/build.gradle`, so the files land in the APK; nothing is written into the tracked source tree.
-
-This ports only the SDK's brand from halo_verse's `tool/brand.dart`: not app icons, launch screens, language overrides or fonts. `logo.svg` keeps its `{{PRIMARY}}`, `{{SECONDARY}}` and `{{ONSURFACE}}` placeholders on purpose; the SDK fills them in from the palette when it draws them. The encrypted keystore files in halo_verse's `config/go/` are not copied and must never be.
-
-For what `brand.json` can hold, see **Branding** in the [plugin's README](https://www.npmjs.com/package/@halodot/halo-sdk-ui).
+`sdk_ui` reads its colours, language and result-screen options from [`android/app/src/main/assets/halo/brand.json`](android/app/src/main/assets/halo/brand.json), which explains each key. Every key is optional. For everything it can hold, see **Branding** in the [plugin's README](https://www.npmjs.com/package/@halodot/halo-sdk-ui).
 
 ## Scripts
 
 | Script | What it does |
 | --- | --- |
-| `npm start` | Bundles `dev-token/` for Method A, then starts Metro |
+| `npm start` | Bundles `dev-token/config.json`, then starts Metro |
 | `npm run android` | Builds, installs and launches the app |
-| `npm run dev-token` | Re-bundles `dev-token/` after you edit it, then reload the app |
-| `npm run brand:go:qa` | Regenerates the brand file without a Gradle build |
+| `npm run dev-token` | Re-bundles `dev-token/config.json` after you edit it, then reload the app |
 | `npm test` / `npm run lint` | Jest and ESLint |
-
-## Troubleshooting
-
-| Symptom | Cause |
-| --- | --- |
-| `Access key cannot be null` | `android/local.properties` is missing or has no `aws.accesskey` |
-| `ExpiredToken` / `InvalidToken` | Your temporary AWS credentials have expired, so replace the key, secret and token |
-| `Requested internal only, but not enough space` | The device is full. Uninstall an app or clear space on it |
-| **Sign and use** is greyed out | `dev-token/` isn't set up, or this is a release build. The line above the button says which. See [Method A](#method-a-sign-it-on-the-device) |
-| Charge and refund buttons are greyed out | No token has been verified yet. Get one in the Token card until the **Token** row says **Verified** |
-| `SDK not ready: … System Not Initialised` | The device has no NFC (an emulator, say), so the payment kernel can't start. Use an NFC phone |
-| Red screen: `Unable to load script` | The phone can't reach Metro, usually after it was unplugged. Plug it back in and run `adb reverse tcp:8081 tcp:8081` |

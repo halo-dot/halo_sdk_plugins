@@ -8,7 +8,6 @@ import {
   type TextInputProps,
 } from 'react-native';
 
-/** The brand's primary colour from brand.json, so the app matches the SDK's payment screens. */
 const BRAND = '#292CF5';
 
 export const palette = {
@@ -36,7 +35,6 @@ export const palette = {
 
 export type Palette = typeof palette.light;
 
-/** Status colours. */
 export const SUCCESS = '#1E9E5A';
 export const ERROR = '#D93A3A';
 export const WARNING = '#D98A1A';
@@ -89,7 +87,6 @@ export function StatusRow({
   );
 }
 
-/** The banner under the status card that says what the last action did. */
 export function Banner({ children }: { children: string }) {
   const t = useTheme();
   return (

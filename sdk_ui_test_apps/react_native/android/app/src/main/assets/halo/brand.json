@@ -1,0 +1,23 @@
+{
+  "//": "The brand this app is, read by the SDK on every bring-up, including an inbound payment, which starts with no app code running. Every key is optional; what you leave out is Halo's default. Keys starting with // are ignored.",
+
+  "light": { "primary": "#FF292CF5", "secondary": "#FF292CF5", "outline": "#80666666" },
+  "dark": { "primary": "#FF292CF5", "secondary": "#FF292CF5", "outline": "#FF999999" },
+  "shape": 20,
+  "language": "en",
+
+  "//presentation": "How an inbound payment (a link or a push) is presented, since it has no transact call to say.",
+  "presentation": "SHEET",
+
+  "//showTransactionResult": "The SDK's result screen: share channels, the receipt QR, how an external printer may connect, and seconds before it closes itself.",
+  "showTransactionResult": {
+    "share": ["email", "sms"],
+    "qr": true,
+    "print": ["nfc", "bluetooth"],
+    "autoClose": 30
+  },
+
+  "//telemetry": "This app ships no google-services.json, so every signal lands in logcat only (adb logcat -s HDTelemetry).",
+  "analytics": true,
+  "crashReports": true
+}
