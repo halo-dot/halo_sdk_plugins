@@ -1,0 +1,9 @@
+{
+  "PRIVATE_KEY_PEM": "{{PRIVATE_KEY_PEM}}",
+  "issuer": "{{ISSUER}}",
+  "username": "{{USERNAME}}",
+  "merchantId": "{{MERCHANT_ID}}",
+  "host": "{{HOST}}",
+  "aud": "{{AUD}}",
+  "ksk": "{{KSK}}"
+}
