@@ -71,10 +71,10 @@ function TokenCard({ host }: { host: Host }) {
       <Note>Signs with dev-token/config.json.</Note>
       <Action title="Sign and use" primary disabled={!devToken.isConfigured()} onPress={host.signAndUse} />
 
-      <SubHeading>From your backend</SubHeading>
-      <Note>Paste a JWT your backend issued. It isn't refreshed.</Note>
+      <SubHeading>Use a fixed token</SubHeading>
+      <Note>A valid JWT signed with the required claims, used as-is. It is not refreshed.</Note>
       <Input placeholder="eyJ…" value={pasted} onChangeText={setPasted} multiline />
-      <Action title="Use this token" onPress={() => host.provideBackendToken(pasted)} />
+      <Action title="Use this token" onPress={() => host.applyFixedToken(pasted)} />
     </Section>
   );
 }

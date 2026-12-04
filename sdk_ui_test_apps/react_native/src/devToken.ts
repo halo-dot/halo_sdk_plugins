@@ -1,7 +1,7 @@
 /**
- * Signs the SDK's JWT on the device from dev-token/config.json (see the README).
- * Debug builds only: in production your backend signs the JWT and the app never
- * holds the private key.
+ * Signs the SDK's JWT on the device from dev-token/config.json (see the README),
+ * for debug builds only. We recommend your backend signs the JWT, so the app
+ * never holds the private key.
  */
 import { KEYUTIL, KJUR } from 'jsrsasign';
 

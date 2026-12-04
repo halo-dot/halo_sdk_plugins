@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HDPrinterDevice, Printable } from '@halodot/halo-sdk-ui';
 
-import { backendToken, setBackendToken } from './backendToken';
+import { fixedToken, setFixedToken } from './fixedToken';
 import * as devToken from './devToken';
 import { halo } from './halo';
 
-type TokenMode = 'config' | 'backend';
-const TOKEN_LABEL: Record<TokenMode, string> = { config: 'from config', backend: 'from backend' };
+type TokenMode = 'config' | 'fixed';
+const TOKEN_LABEL: Record<TokenMode, string> = { config: 'from config', fixed: 'fixed token' };
 
 /** A charge or refund from this session. */
 export interface Payment {
@@ -86,10 +86,10 @@ export function useHost() {
 
   const signAndUse = () => run('Sign and use', () => bringUp('config'));
 
-  const provideBackendToken = (jwt: string) => {
+  const applyFixedToken = (jwt: string) => {
     if (!jwt.trim()) return report('Paste a token first');
-    setBackendToken(jwt);
-    return run('Use this token', () => bringUp('backend'));
+    setFixedToken(jwt);
+    return run('Use this token', () => bringUp('fixed'));
   };
 
   // Start
@@ -99,7 +99,7 @@ export function useHost() {
     if (started.current) return;
     started.current = true;
     run('Start', async () => {
-      halo.onTokenRequest(() => (tokenMode.current === 'config' ? devToken.signedJwt() : backendToken()));
+      halo.onTokenRequest(() => (tokenMode.current === 'config' ? devToken.signedJwt() : fixedToken()));
       // Return your own till slip for the SDK's result screen to print, or null for the SDK's own.
       halo.onReceiptRequest(async (tender) =>
         hostReceiptOn.current
@@ -226,7 +226,7 @@ export function useHost() {
 
   return {
     message, token, ready, sdkVersion, nfc, installationId, printer, nfcListening, history, hostReceipt,
-    report, run, checkPrinter, signAndUse, provideBackendToken, charge, refund, openPaymentLink,
+    report, run, checkPrinter, signAndUse, applyFixedToken, charge, refund, openPaymentLink,
     forgetRegistration, camera, prepareAgain, print, connectPrinter, selectPrinter, togglePrinterTaps,
     setHostReceipt,
   };

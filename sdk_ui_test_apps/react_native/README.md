@@ -8,7 +8,7 @@ It's one screen: a status card (SDK version, NFC, token, installation id, last o
 
 | Card | What it does |
 | --- | --- |
-| **Token** | Brings the SDK up (`init`) with a token from the config or from your backend. See [Getting a token](#getting-a-token) |
+| **Token** | Brings the SDK up (`init`) with a token signed from the config or a fixed token you paste in. See [Getting a token](#getting-a-token) |
 | **Payments** | Charge on the SDK's keypad; charge your own amount, full screen or as a sheet; open a payment link (`payment`). Unlocked once the token is verified |
 | **Transaction history** | This session's charges and refunds, each with **Print receipt**, and **Refund** (`transact` with `refundOf`) for an approved charge |
 | **Printer** | `getPrinter`; connect a Zebra with `startPrinterConnect`, full screen or as a sheet; scanned, paired and selected printers with Select, Reachable?, Bonded? and Forget; NFC printer taps; print a receipt, text, HTML, every line kind or a till slip |
@@ -53,13 +53,13 @@ You need Node 22.11 or later, JDK 17 or later, the Android SDK, and an NFC-capab
 The SDK asks the app for a JWT through `onTokenRequest`. The Token card supplies one two ways:
 
 - **From the config:** the app signs a 15-minute RS512 JWT from `dev-token/config.json` whenever the SDK asks. When the file is in place, the app brings the SDK up with it on start.
-- **From your backend:** paste a JWT your backend issued and tap **Use this token**. It isn't refreshed, so paste a new one when it expires. In production your backend signs the JWT and `onTokenRequest` returns it.
+- **Use a fixed token:** paste a valid JWT signed with the required claims and tap **Use this token**. It's used as-is and isn't refreshed, so paste a new one when it expires. We recommend your backend signs the JWT and `onTokenRequest` returns it, so the app never holds the private key.
 
 The status card's **Token** row reads **No token**, **Checking…**, then **Verified** or **Not verified**, and the charge buttons stay disabled until it says **Verified**.
 
 ### Setting up the config
 
-From the [Halo Developer Portal](https://developerportal.dev.haloplus.io/):
+From the [Halo Developer Portal](https://developerportal.halodot.io/):
 
 1. Add your issuer. The portal gives you a private key and shows a `Config` block.
 2. Copy [`dev-token/config.example.json`](dev-token/config.example.json) to `dev-token/config.json` and fill in each value from the portal: `PRIVATE_KEY_PEM` (the private key, `BEGIN PRIVATE KEY`, on one line with `\n` for line breaks), `ISSUER` → `issuer`, `USERNAME` → `username`, `MERCHANT_ID` → `merchantId`, `HOST` → `host`, `AUD` → `aud`, `KSK` → `ksk`. Copy the values only, without the Kotlin `"""` quotes; keep the curly braces in the merchant ID if the portal shows them.
