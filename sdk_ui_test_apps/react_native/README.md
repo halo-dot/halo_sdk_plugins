@@ -2,7 +2,7 @@
 
 A React Native test app for the [`@halodot/halo-sdk-ui`](https://www.npmjs.com/package/@halodot/halo-sdk-ui) plugin, which takes payments through Halo's ready-made payment screens (`sdk_ui`).
 
-> **For now, use the updated React plugin, `@halodot/halo-sdk-ui` 0.1.1.** It carries `sdk_ui` 0.0.62-legacy (Halo SDK 4.0.31-legacy), which fixes a failed bring-up being reported as ready and a charge before `init` crashing the app. `package.json` pins the plugin to `0.1.0`, the version published today; change it to `0.1.1` once that's published.
+> **For now, use the updated React plugin, `@halodot/halo-sdk-ui` 0.1.1.** It carries `sdk_ui` 0.0.62 (Halo SDK 4.0.31), which fixes a failed bring-up being reported as ready and a charge before `init` crashing the app. `package.json` pins the plugin to `0.1.0`, the version published today; change it to `0.1.1` once that's published.
 
 It's one screen: a status card (SDK version, NFC, token, installation id, last outcome, printer), a banner saying what the last action did, and collapsible cards. Android only. All the plugin calls are in [`src/useHost.ts`](src/useHost.ts), one function each; the cards only add buttons.
 

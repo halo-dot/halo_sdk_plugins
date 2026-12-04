@@ -12,7 +12,7 @@ import {
 
 import type { Payment } from './useHost';
 
-/** A structured receipt, laid out by the SDK for a MobiPOS or a Zebra. */
+/** A receipt for a MobiPOS or a Zebra. */
 export const receipt = (): Printable =>
   Printable.receipt(
     new Receipt([
@@ -53,7 +53,7 @@ export const everyLineKind = (): Printable =>
     ]),
   );
 
-/** A till slip as a till hands it back, HTML artefacts and all: `clean` strips them. */
+/** A till slip, HTML artifacts and all: `clean` strips them. */
 export const tillSlip = (): Printable =>
   Printable.text(
     [
