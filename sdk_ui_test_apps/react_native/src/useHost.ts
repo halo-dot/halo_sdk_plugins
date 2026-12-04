@@ -127,8 +127,9 @@ export function useHost() {
    * transact: a null amount opens the SDK's keypad; refundOf makes it a refund. Needs init first.
    * A null currency charges in the brand file's first currency, the rand unless you set currencies.
    */
-  const charge = (amount: string | null, options: ChargeOptions = {}) =>
-    run(options.refundOf ? 'Refund' : 'Charge', async () => {
+  const charge = (amount: string | null, options: ChargeOptions = {}) => {
+    if (!ready) return report('Verify the token first');
+    return run(options.refundOf ? 'Refund' : 'Charge', async () => {
       const result = await halo.transact(amount, null, {
         reference: null,
         presentation: options.presentation ?? null,
@@ -146,6 +147,7 @@ export function useHost() {
       setHistory((list) => [payment, ...list]);
       setMessage(`${payment.refund ? 'Refund' : 'Charge'}: ${payment.outcome}`);
     });
+  };
 
   /** Refunds a payment, naming it by the haloReference its result carried. */
   const refund = (payment: Payment) =>

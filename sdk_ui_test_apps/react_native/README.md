@@ -2,8 +2,6 @@
 
 A React Native test app for the [`@halodot/halo-sdk-ui`](https://www.npmjs.com/package/@halodot/halo-sdk-ui) plugin, which takes payments through Halo's ready-made payment screens (`sdk_ui`).
 
-> **For now, use the updated React plugin, `@halodot/halo-sdk-ui` 0.1.1.** It carries `sdk_ui` 0.0.62 (Halo SDK 4.0.31), which fixes a failed bring-up being reported as ready and a charge before `init` crashing the app. `package.json` pins the plugin to `0.1.0`, the version published today; change it to `0.1.1` once that's published.
-
 It's one screen: a status card (SDK version, NFC, token, installation id, last outcome, printer), a banner saying what the last action did, and collapsible cards. Android only. All the plugin calls are in [`src/useHost.ts`](src/useHost.ts), one function each; the cards only add buttons.
 
 | Card | What it does |
@@ -52,7 +50,7 @@ You need Node 22.11 or later, JDK 17 or later, the Android SDK, and an NFC-capab
 
 The SDK asks the app for a JWT through `onTokenRequest`. The Token card supplies one two ways:
 
-- **From the config:** the app signs a 15-minute RS512 JWT from `dev-token/config.json` whenever the SDK asks. When the file is in place, the app brings the SDK up with it on start.
+- **From the config:** the app signs a 15-minute RS512 JWT from `dev-token/config.json` whenever the SDK asks. When the file is in place, the app brings the SDK up with it on start. Debug builds carry the private key in the app's JavaScript bundle, so use a test issuer only and don't share debug builds.
 - **Use a fixed token:** paste a valid JWT signed with the required claims and tap **Use this token**. It's used as-is and isn't refreshed, so paste a new one when it expires. We recommend your backend signs the JWT and `onTokenRequest` returns it, so the app never holds the private key.
 
 The status card's **Token** row reads **No token**, **Checking…**, then **Verified** or **Not verified**, and the charge buttons stay disabled until it says **Verified**.
